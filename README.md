@@ -159,6 +159,25 @@ When a collaborator joins:
 
 ---
 
+## 11) Latest GPU Experiment Runs (Branch: `exp/vqarad-pathvqa-run1`)
+
+All runs were executed on **GPU (`cuda:0`, RTX 3060)** with mixed precision (`--amp`).
+
+| Run | Dataset | Epochs | Batch | Best Val AUROC | Checkpoint |
+|---|---|---:|---:|---:|---|
+| vqarad_run1 | VQA-RAD | 3 | 16 | 0.8121 | `IRENE/experiments/vqarad_run1/best_model.pth` |
+| pathvqa_run1 | Path-VQA | 2 | 12 | 0.3757 | `IRENE/experiments/pathvqa_run1/best_model.pth` |
+| mimic_run1 | MIMIC-CXR (itsanmolgupta) | 2 | 12 | 0.6284 | `IRENE/experiments/mimic_run1/best_model.pth` |
+
+Structured summary CSV:
+
+- `experiments/results_summary.csv`
+
+### Requested additional datasets
+
+- `itsanmolgupta/mimic-cxr-dataset` ✅ downloaded and used in run `mimic_run1`
+- `rajpurkarlab/ReXGradient-160K` ⚠️ gated dataset on Hugging Face (requires authenticated approval)
+
 If needed, we can next add:
 
 - full `requirements.txt`

@@ -85,16 +85,19 @@ def save_split(ds_split, split_name, out_img_dir, out_pkl_path, limit=None):
         case_id = make_case_id(split_name, i)
 
         img = row.get('image', None)
-        if isinstance(img, Image.Image):
-            img_pil = img.convert('RGB')
-        else:
-            # some datasets keep only path-like fields
-            path = row.get('location') or row.get('path')
-            if not path or not os.path.exists(path):
-                continue
-            img_pil = Image.open(path).convert('RGB')
+        try:
+            if isinstance(img, Image.Image):
+                img_pil = img.convert('RGB')
+            else:
+                # some datasets keep only path-like fields
+                path = row.get('location') or row.get('path')
+                if not path or not os.path.exists(path):
+                    continue
+                img_pil = Image.open(path).convert('RGB')
 
-        img_pil.save(out_img_dir / f"{case_id}.png")
+            img_pil.save(out_img_dir / f"{case_id}.png")
+        except Exception:
+            continue
 
         q = str(row.get('question', ''))
         a = str(row.get('answer', ''))
