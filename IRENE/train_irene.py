@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch.utils.data import Dataset, DataLoader
+from torch.amp import autocast, GradScaler
 from torchvision import transforms
 from PIL import Image
 from sklearn.metrics import roc_auc_score
@@ -66,7 +67,7 @@ def compute_auroc(y_true, y_prob):
 
 
 @torch.no_grad()
-def evaluate(model, loader, device):
+def evaluate(model, loader, device, use_amp=False):
     model.eval()
     all_gt, all_pr = [], []
     losses = []
@@ -80,9 +81,10 @@ def evaluate(model, loader, device):
         sex = demo[:, :, 1].view(-1, 1, 1)
         age = demo[:, :, 0].view(-1, 1, 1)
 
-        loss = model(imgs, cc, lab, sex, age, labels)
-        logits, _, _ = model(imgs, cc, lab, sex, age)
-        probs = torch.sigmoid(logits)
+        with autocast(device_type='cuda', enabled=use_amp and device.type == 'cuda'):
+            loss = model(imgs, cc, lab, sex, age, labels)
+            logits, _, _ = model(imgs, cc, lab, sex, age)
+            probs = torch.sigmoid(logits)
 
         losses.append(loss.item())
         all_gt.append(labels.detach())
@@ -104,6 +106,7 @@ def main():
     ap.add_argument('--num_workers', type=int, default=4)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--out_dir', default='experiments/run1')
+    ap.add_argument('--amp', action='store_true', help='Enable mixed precision for faster GPU training')
     args = ap.parse_args()
 
     seed_everything(args.seed)
@@ -129,6 +132,10 @@ def main():
                             num_workers=args.num_workers, pin_memory=True)
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    if device.type == 'cuda':
+        torch.backends.cudnn.benchmark = True
+    scaler = GradScaler('cuda', enabled=args.amp and device.type == 'cuda')
+
     config = CONFIGS['IRENE']
     model = IRENE(config, 224, zero_head=True, num_classes=num_classes).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
@@ -149,14 +156,16 @@ def main():
             sex = demo[:, :, 1].view(-1, 1, 1)
             age = demo[:, :, 0].view(-1, 1, 1)
 
-            loss = model(imgs, cc, lab, sex, age, labels)
+            with autocast(device_type='cuda', enabled=args.amp and device.type == 'cuda'):
+                loss = model(imgs, cc, lab, sex, age, labels)
             optimizer.zero_grad(set_to_none=True)
-            loss.backward()
-            optimizer.step()
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
             epoch_losses.append(loss.item())
 
         train_loss = float(np.mean(epoch_losses))
-        val_loss, val_auc = evaluate(model, val_loader, device)
+        val_loss, val_auc = evaluate(model, val_loader, device, use_amp=args.amp)
         print(f"epoch={epoch:03d} train_loss={train_loss:.4f} val_loss={val_loss:.4f} val_auc={val_auc:.4f}")
 
         if np.isfinite(val_auc) and val_auc > best_auc:

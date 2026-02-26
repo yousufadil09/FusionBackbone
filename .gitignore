@@ -9,4 +9,5 @@ __pycache__/
 datasets/
 IRENE/data/
 IRENE/experiments/
-experiments/
+experiments/*
+!experiments/results_summary.csv
