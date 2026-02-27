@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5950708886756622 | 0.4481514561921358 | `experiments/rerun_mm-modality-wise-gating_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-modality-wise-gating_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Modality-wise gating**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.9855783487710852 | 0.019038281581528923 | `experiments/fullscale_mm-modality-wise-gating_vqarad` |
+| pathvqa | 0.7794761582726257 | 0.0671849969914183 | `experiments/fullscale_mm-modality-wise-gating_pathvqa` |
+| mimic | 0.6734750146032351 | 0.20293055269532576 | `experiments/fullscale_mm-modality-wise-gating_mimic` |
+| rexgradient | 0.8956396282336592 | 0.13902732627856695 | `experiments/fullscale_mm-modality-wise-gating_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-modality-wise-gating_all_datasets.csv`
