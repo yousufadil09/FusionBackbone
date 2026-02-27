@@ -185,3 +185,16 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Sequential Re-run (All Datasets, 1-epoch quick benchmark)
+
+Runs executed one-by-one on GPU to avoid overload.
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.47555953489684755 | 0.041864100669045 | `experiments/rerun_mm-modality-wise-gating_vqarad` |
+| pathvqa | 0.4948422102667413 | 0.10861784324515611 | `experiments/rerun_mm-modality-wise-gating_pathvqa` |
+| mimic | 0.45897209630575725 | 0.302647490054369 | `experiments/rerun_mm-modality-wise-gating_mimic` |
+| rexgradient | 0.5950708886756622 | 0.4481514561921358 | `experiments/rerun_mm-modality-wise-gating_rexgradient` |
+
+Raw CSV: `experiments/rerun_mm-modality-wise-gating_all_datasets.csv`
